@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import SwiftData
 
 @main
 struct InvoiceAppApp: App {
@@ -13,5 +14,10 @@ struct InvoiceAppApp: App {
         WindowGroup {
             ContentView()
         }
+        .modelContainer(for: [
+                    Invoice.self,
+                    InvoiceItem.self,
+                    Customer.self
+                ])
     }
 }
