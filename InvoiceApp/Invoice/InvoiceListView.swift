@@ -5,65 +5,75 @@
 //  Created by Aleksandar Mihaylov on 09/05/2026.
 //
 
+
 import SwiftUI
 import SwiftData
 
 struct InvoiceListView: View {
-    @Environment(\.modelContext) var modelContext
+
+    @Environment(\.modelContext) private var modelContext
+
     @Query private var invoices: [Invoice]
-    
+
+    @State private var showingCreateInvoice = false
+
     var body: some View {
-        NavigationStack{
-            List{
-                ForEach(invoices) {invoice in
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text("Invoice #\(invoice.invoiceNumber)").font(.headline)
-                        
-                        Text(invoice.customer?.name ?? "No customer")
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                        
-                        Text("Total: £\(invoice.total, specifier: "%.2f")")
-                            .font(.subheadline)
-                        
-                        Text(invoice.status.rawValue)
-                            .font(.caption)
-                            .foregroundStyle(.blue)
+
+        NavigationStack {
+
+            List {
+
+                ForEach(invoices) { invoice in
+
+                    NavigationLink {
+
+                        InvoiceDetailView(invoice: invoice)
+
+                    } label: {
+
+                        VStack(alignment: .leading, spacing: 6) {
+
+                            Text("Invoice #\(invoice.invoiceNumber)")
+                                .font(.headline)
+
+                            Text(invoice.customer?.name ?? "No customer")
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
+
+                            Text("Total: £\(invoice.total, specifier: "%.2f")")
+                                .font(.subheadline)
+
+                            Text(invoice.status.rawValue.capitalized)
+                                .font(.caption)
+                                .foregroundStyle(.blue)
+                        }
+                        .padding(.vertical, 4)
                     }
-                    .padding(.vertical, 4)
                 }
                 .onDelete(perform: deleteInvoices)
             }
             .navigationTitle("Invoices")
-            .toolbar{
-                ToolbarItem(placement: .topBarTrailing){
-                    Button{
-                        addSampleInvoice()
+            .toolbar {
+
+                ToolbarItem(placement: .topBarTrailing) {
+
+                    Button {
+                        showingCreateInvoice = true
                     } label: {
                         Image(systemName: "plus")
                     }
                 }
             }
+            .sheet(isPresented: $showingCreateInvoice) {
+                CreateInvoiceView()
+            }
         }
     }
-    
-    private func addSampleInvoice(){
-        let item = InvoiceItem(
-            itemDescription: "webDesign",
-            quantity: 1,
-            unitPrice: 500
-        )
-        
-        let invoice = Invoice(
-            invoiceNumber: "\(invoices.count + 1)", dateCreated: Date(), dueDate: Date()+7, discount: 0, notes: "thank you", statusRawValue: InvoiceStatus.unpaid.rawValue, items: [item]
-        )
-        modelContext.insert(invoice)
-    }
-    
-    private func deleteInvoices(at offsets: IndexSet){
-        for index in offsets{
+
+    private func deleteInvoices(at offsets: IndexSet) {
+
+        for index in offsets {
             modelContext.delete(invoices[index])
         }
     }
 }
-

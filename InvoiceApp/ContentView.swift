@@ -21,7 +21,7 @@ struct ContentView: View {
                 }
 
                 NavigationLink {
-                    Text("Customers View")
+                    CustomerListView()
                 } label: {
                     Label("Customers", systemImage: "person.2")
                         .font(.title2)
