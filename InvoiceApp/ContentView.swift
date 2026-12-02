@@ -28,7 +28,7 @@ struct ContentView: View {
                 }
 
                 NavigationLink {
-                    Text("Settings View")
+                    SettingsView()
                 } label: {
                     Label("Settings", systemImage: "gear")
                         .font(.title2)

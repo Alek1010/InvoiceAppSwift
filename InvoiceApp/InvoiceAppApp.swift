@@ -15,9 +15,10 @@ struct InvoiceAppApp: App {
             ContentView()
         }
         .modelContainer(for: [
-                    Invoice.self,
-                    InvoiceItem.self,
-                    Customer.self
-                ])
+            Invoice.self,
+            InvoiceItem.self,
+            Customer.self,
+            BusinessProfile.self
+        ])
     }
 }
