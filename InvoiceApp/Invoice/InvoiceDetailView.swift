@@ -8,6 +8,8 @@
 
 import SwiftUI
 import SwiftData
+import QuickLook
+import UIKit
 
 struct InvoiceDetailView: View {
 
@@ -16,7 +18,7 @@ struct InvoiceDetailView: View {
     @Query private var profiles: [BusinessProfile]
 
     @State private var pdfURL: URL?
-    @State private var showingShareSheet = false
+    
     
     var body: some View {
         
@@ -136,17 +138,12 @@ struct InvoiceDetailView: View {
                 }
             }
         }
-        .sheet(isPresented: $showingShareSheet) {
-            
-            if let pdfURL = pdfURL {
-                ActivityView(activityItems: [pdfURL])
-            }
-        }
+        .quickLookPreview($pdfURL)
+        
     }
     
     
     private func generatePDF() {
-
         let profile = profiles.first
 
         let pdfView = InvoicePDFView(
@@ -155,7 +152,6 @@ struct InvoiceDetailView: View {
         )
 
         let renderer = ImageRenderer(content: pdfView)
-
         renderer.scale = 1
 
         let pageSize = CGSize(width: 595, height: 842)
@@ -165,10 +161,11 @@ struct InvoiceDetailView: View {
         )
 
         let data = pdfRenderer.pdfData { context in
-
             context.beginPage()
 
             renderer.render { size, renderInContext in
+                context.cgContext.translateBy(x: 0, y: pageSize.height)
+                context.cgContext.scaleBy(x: 1, y: -1)
 
                 renderInContext(context.cgContext)
             }
@@ -180,14 +177,9 @@ struct InvoiceDetailView: View {
             .appendingPathComponent(fileName)
 
         do {
-
             try data.write(to: url)
-
             pdfURL = url
-            showingShareSheet = true
-
         } catch {
-
             print("PDF generation failed: \(error)")
         }
     }
