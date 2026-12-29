@@ -64,11 +64,6 @@ struct InvoicePDFView: View {
                         .foregroundStyle(.secondary)
 
                     Text(invoice.dateCreated.formatted(date: .abbreviated, time: .omitted))
-
-                    Text("Due Date")
-                        .foregroundStyle(.secondary)
-
-                    Text(invoice.dueDate.formatted(date: .abbreviated, time: .omitted))
                 }
                 .font(.system(size: 12))
             }
@@ -181,6 +176,9 @@ struct InvoicePDFView: View {
                 Text("Account Number: \(profile?.accountNumber ?? "")")
             }
             .font(.system(size: 11))
+            
+            Text("Payment due upon receipt.")
+                .font(.system(size: 11, weight: .medium))
 
             Text("Thank you for your business!")
                 .font(.system(size: 12, weight: .medium))

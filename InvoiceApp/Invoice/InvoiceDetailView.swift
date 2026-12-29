@@ -22,6 +22,7 @@ struct InvoiceDetailView: View {
     @State private var showingMailComposer = false
     @State private var mailError = ""
     @State private var showingMailError = false
+    @State private var mailPDFURL: URL?
     
     
     var body: some View {
@@ -150,9 +151,9 @@ struct InvoiceDetailView: View {
         }
         .quickLookPreview($pdfURL)
         .sheet(isPresented: $showingMailComposer) {
-            if let pdfURL = pdfURL {
+            if let mailPDFURL = mailPDFURL {
                 MailView(
-                    pdfURL: pdfURL,
+                    pdfURL: mailPDFURL,
                     recipient: invoice.customer?.email ?? "",
                     bcc: profiles.first?.email ?? "",
                     subject: "Invoice \(invoice.invoiceNumber)",
@@ -267,7 +268,7 @@ private func emailInvoice() {
 
             do {
                 try data.write(to: url)
-                pdfURL = url
+                mailPDFURL = url
                 showingMailComposer = true
             } catch {
                 mailError = "There was a problem generating the invoice PDF."

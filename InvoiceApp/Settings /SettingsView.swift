@@ -24,7 +24,6 @@ struct SettingsView: View {
     @State private var accountName = ""
     @State private var sortCode = ""
     @State private var accountNumber = ""
-    @State private var paymentTerms = 7
 
     @State private var logoData: Data?
     @State private var selectedPhoto: PhotosPickerItem?
@@ -87,14 +86,7 @@ struct SettingsView: View {
                         .keyboardType(.numberPad)
                 }
 
-                Section("Payment Terms") {
-
-                    Picker("Default Due Date", selection: $paymentTerms) {
-                        Text("7 Days").tag(7)
-                        Text("14 Days").tag(14)
-                        Text("30 Days").tag(30)
-                    }
-                }
+            
 
                 Section {
 
@@ -137,7 +129,6 @@ struct SettingsView: View {
         accountName = profile.accountName
         sortCode = profile.sortCode
         accountNumber = profile.accountNumber
-        paymentTerms = profile.paymentTerms
         logoData = profile.logoData
     }
 
@@ -160,7 +151,6 @@ struct SettingsView: View {
         profile.accountName = accountName
         profile.sortCode = sortCode
         profile.accountNumber = accountNumber
-        profile.paymentTerms = paymentTerms
         profile.logoData = logoData
 
         do {

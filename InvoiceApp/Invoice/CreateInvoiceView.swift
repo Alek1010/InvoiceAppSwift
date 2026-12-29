@@ -16,16 +16,13 @@ struct CreateInvoiceView: View {
 
     @Query(sort: \Customer.name)
     private var customers: [Customer]
+    @Query private var invoices: [Invoice]
 
     @State private var selectedCustomer: Customer?
 
     @State private var invoiceDate = Date()
 
-    @State private var dueDate = Calendar.current.date(
-        byAdding: .day,
-        value: 7,
-        to: Date()
-    ) ?? Date()
+
 
     @State private var notes = ""
 
@@ -68,12 +65,7 @@ struct CreateInvoiceView: View {
                         displayedComponents: .date
                     )
 
-                    DatePicker(
-                        "Due Date",
-                        selection: $dueDate,
-                        in: invoiceDate...,
-                        displayedComponents: .date
-                    )
+                
                 }
 
                 Section("Add Items / Services") {
@@ -202,16 +194,31 @@ struct CreateInvoiceView: View {
         unitPrice = ""
     }
 
-    private func saveInvoice() {
 
+    private func saveInvoice() {
         guard let customer = selectedCustomer else {
             return
         }
 
+        // Find the highest existing sequential invoice number.
+        let existingNumbers = invoices.compactMap { invoice -> Int? in
+            let number = invoice.invoiceNumber
+
+            guard number.hasPrefix("INV-") else {
+                return nil
+            }
+
+            return Int(number.replacingOccurrences(of: "INV-", with: ""))
+        }
+
+        let nextNumber = (existingNumbers.max() ?? 0) + 1
+
+        let invoiceNumber = "INV-\(String(format: "%04d", nextNumber))"
+
         let invoice = Invoice(
-            invoiceNumber: UUID().uuidString,
+            invoiceNumber: invoiceNumber,
             dateCreated: invoiceDate,
-            dueDate: dueDate,
+            dueDate: invoiceDate,
             discount: 0,
             notes: notes,
             statusRawValue: InvoiceStatus.unpaid.rawValue,
@@ -223,4 +230,6 @@ struct CreateInvoiceView: View {
 
         dismiss()
     }
+    
+    
 }
