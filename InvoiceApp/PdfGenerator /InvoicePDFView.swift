@@ -19,14 +19,29 @@ struct InvoicePDFView: View {
         VStack(alignment: .leading, spacing: 22) {
 
             // Business details
-            VStack(alignment: .leading, spacing: 5) {
+            
+            HStack(alignment: .top) {
 
-                Text(profile?.businessName ?? "Business Name")
-                    .font(.system(size: 26, weight: .bold))
+                VStack(alignment: .leading, spacing: 5) {
 
-                Text(profile?.address ?? "")
-                Text(profile?.email ?? "")
-                Text(profile?.phone ?? "")
+                    Text(profile?.businessName ?? "Business Name")
+                        .font(.system(size: 26, weight: .bold))
+
+                    Text(profile?.address ?? "")
+                    Text(profile?.email ?? "")
+                    Text(profile?.phone ?? "")
+                }
+
+                Spacer()
+
+                if let logoData = profile?.logoData,
+                   let uiImage = UIImage(data: logoData) {
+
+                    Image(uiImage: uiImage)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 110, height: 90)
+                }
             }
 
             Divider()

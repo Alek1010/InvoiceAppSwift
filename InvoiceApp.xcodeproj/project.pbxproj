@@ -16,6 +16,11 @@
 			path = InvoiceApp;
 			sourceTree = "<group>";
 		};
+		9A7637C330E3E1D6006CCC71 /* mailView */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = mailView;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -34,6 +39,7 @@
 			children = (
 				9A2A55E42FAA6E7700CDD106 /* InvoiceApp */,
 				9A2A55E32FAA6E7700CDD106 /* Products */,
+				9A7637C330E3E1D6006CCC71 /* mailView */,
 			);
 			sourceTree = "<group>";
 		};
@@ -62,6 +68,7 @@
 			);
 			fileSystemSynchronizedGroups = (
 				9A2A55E42FAA6E7700CDD106 /* InvoiceApp */,
+				9A7637C330E3E1D6006CCC71 /* mailView */,
 			);
 			name = InvoiceApp;
 			packageProductDependencies = (

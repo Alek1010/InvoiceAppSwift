@@ -16,7 +16,7 @@ class BusinessProfile {
     var address: String
     var email: String
     var phone: String
-
+    var logoData: Data?
     var bankName: String
     var accountName: String
     var sortCode: String
@@ -34,6 +34,7 @@ class BusinessProfile {
         sortCode: String = "",
         accountNumber: String = "",
         paymentTerms: Int = 7
+        
     ) {
         self.businessName = businessName
         self.address = address
@@ -44,5 +45,6 @@ class BusinessProfile {
         self.sortCode = sortCode
         self.accountNumber = accountNumber
         self.paymentTerms = paymentTerms
+        self.logoData = logoData
     }
 }

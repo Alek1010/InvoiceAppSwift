@@ -10,6 +10,7 @@ import SwiftUI
 import SwiftData
 import QuickLook
 import UIKit
+import MessageUI
 
 struct InvoiceDetailView: View {
 
@@ -18,6 +19,9 @@ struct InvoiceDetailView: View {
     @Query private var profiles: [BusinessProfile]
 
     @State private var pdfURL: URL?
+    @State private var showingMailComposer = false
+    @State private var mailError = ""
+    @State private var showingMailError = false
     
     
     var body: some View {
@@ -127,18 +131,49 @@ struct InvoiceDetailView: View {
         }
         .navigationTitle("Invoice Details")
         .navigationBarTitleDisplayMode(.inline)
+        
         .toolbar {
-            
-            ToolbarItem(placement: .topBarTrailing) {
+            ToolbarItemGroup(placement: .topBarTrailing) {
                 
                 Button {
                     generatePDF()
                 } label: {
-                    Label("PDF", systemImage: "square.and.arrow.up")
+                    Image(systemName: "doc.richtext")
+                }
+                
+                Button {
+                    emailInvoice()
+                } label: {
+                    Image(systemName: "envelope")
                 }
             }
         }
         .quickLookPreview($pdfURL)
+        .sheet(isPresented: $showingMailComposer) {
+            if let pdfURL = pdfURL {
+                MailView(
+                    pdfURL: pdfURL,
+                    recipient: invoice.customer?.email ?? "",
+                    bcc: profiles.first?.email ?? "",
+                    subject: "Invoice \(invoice.invoiceNumber)",
+                    message: """
+                    Hello \(invoice.customer?.name ?? ""),
+                    
+                    Please find attached your invoice \(invoice.invoiceNumber).
+                    
+                    Thank you for your business.
+                    
+                    Kind regards,
+                    \(profiles.first?.businessName ?? "")
+                    """
+                )
+            }
+        }
+        .alert("Unable to Email Invoice", isPresented: $showingMailError) {
+            Button("OK", role: .cancel) { }
+        } message: {
+            Text(mailError)
+        }
         
     }
     
@@ -183,6 +218,62 @@ struct InvoiceDetailView: View {
             print("PDF generation failed: \(error)")
         }
     }
+        
+        
+private func emailInvoice() {
+
+        guard MFMailComposeViewController.canSendMail() else {
+            mailError = "Please make sure an email account is configured in Apple Mail."
+            showingMailError = true
+            return
+        }
+
+            guard let customerEmail = invoice.customer?.email,
+                  !customerEmail.isEmpty else {
+                mailError = "This customer does not have an email address saved."
+                showingMailError = true
+                return
+            }
+
+            let profile = profiles.first
+
+            let pdfView = InvoicePDFView(
+                invoice: invoice,
+                profile: profile
+            )
+
+            let renderer = ImageRenderer(content: pdfView)
+            renderer.scale = 1
+
+            let pageSize = CGSize(width: 595, height: 842)
+
+            let pdfRenderer = UIGraphicsPDFRenderer(
+                bounds: CGRect(origin: .zero, size: pageSize)
+            )
+
+            let data = pdfRenderer.pdfData { context in
+                context.beginPage()
+
+                renderer.render { size, renderInContext in
+                    context.cgContext.translateBy(x: 0, y: pageSize.height)
+                    context.cgContext.scaleBy(x: 1, y: -1)
+
+                    renderInContext(context.cgContext)
+                }
+            }
+
+            let url = FileManager.default.temporaryDirectory
+                .appendingPathComponent("Invoice-\(invoice.invoiceNumber).pdf")
+
+            do {
+                try data.write(to: url)
+                pdfURL = url
+                showingMailComposer = true
+            } catch {
+                mailError = "There was a problem generating the invoice PDF."
+                showingMailError = true
+            }
+        }
     
 
     private func detailRow(_ title: String, value: String) -> some View {
